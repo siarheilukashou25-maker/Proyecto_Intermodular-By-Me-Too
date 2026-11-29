@@ -43,6 +43,29 @@ void main() {
     expect(find.text('Nuevo ticket'), findsNothing);
   });
 
+  // Regresión C-I03 (#166): el segundo toque de un doble toque rápido caía en
+  // la barrera del modal mientras subía y cerraba la hoja.
+  for (final int gapMs in [16, 50, 120]) {
+    testWidgets('Doble toque rápido en + deja UNA hoja abierta (${gapMs}ms)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const ByMeTooApp());
+      final Offset plus = tester.getCenter(find.byType(ByMeTooCreateButton));
+
+      await tester.tapAt(plus);
+      await tester.pump(Duration(milliseconds: gapMs));
+      await tester.tapAt(plus); // cae sobre la barrera del modal
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nuevo ticket'), findsOneWidget);
+
+      // Ya terminada la animación, tocar fuera sí la cierra.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Nuevo ticket'), findsNothing);
+    });
+  }
+
   testWidgets('Sin overflow en pantalla estrecha (320×568)', (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
