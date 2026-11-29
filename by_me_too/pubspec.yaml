@@ -31,6 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  widgetbook: ^3.10.0
   bymetoo_ui:
     path: ../packages/bymetoo_ui
 
