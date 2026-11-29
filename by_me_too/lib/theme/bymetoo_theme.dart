@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'bymetoo_bottom_bar_theme.dart';
-import 'bymetoo_colors.dart';
+import 'package:bymetoo_ui/bymetoo_ui.dart';
 
 /// Temas completos de la app ByMeToo (claro y oscuro) con la extensión
 /// [ByMeTooBottomBarTheme] ya registrada.
