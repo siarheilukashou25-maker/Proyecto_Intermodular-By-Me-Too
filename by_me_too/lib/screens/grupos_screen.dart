@@ -4,9 +4,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../controllers/grupo_controller.dart';
 import '../repositories/firebase/grupo_repository_firebase.dart';
+import '../repositories/interfaces/grupo_repository.dart';
 
+/// Pantalla de grupos del usuario.
+///
+/// Por defecto usa Firebase ([GrupoRepositoryFirebase] y el usuario de
+/// [FirebaseAuth]). Los tests pasan un repositorio falso y un uid fijo para
+/// no depender de Firebase.
 class GruposScreen extends StatefulWidget {
-  const GruposScreen({super.key});
+  /// Crea la pantalla.
+  const GruposScreen({super.key, this.repositorio, this.uid});
+
+  /// Repositorio de grupos. Si es `null`, se usa [GrupoRepositoryFirebase].
+  final GrupoRepository? repositorio;
+
+  /// Usuario actual. Si es `null`, se usa el de [FirebaseAuth].
+  final String? uid;
 
   @override
   State<GruposScreen> createState() => _GruposScreenState();
@@ -21,12 +34,13 @@ class _GruposScreenState extends State<GruposScreen> {
     super.initState();
 
     controller = GrupoController(
-      repositorio: GrupoRepositoryFirebase(),
+      repositorio: widget.repositorio ?? GrupoRepositoryFirebase(),
     );
 
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-    controller.cargarGruposUsuario(uid);
+    controller.cargarGruposUsuario(_uid);
   }
+
+  String get _uid => widget.uid ?? FirebaseAuth.instance.currentUser!.uid;
 
   @override
   void dispose() {
@@ -68,9 +82,7 @@ class _GruposScreenState extends State<GruposScreen> {
 
     if (!mounted || nombre == null) return;
 
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-
-    await controller.crearGrupoNuevo(nombre, uid);
+    await controller.crearGrupoNuevo(nombre, _uid);
 
     if (!mounted) return;
 
@@ -100,10 +112,7 @@ class _GruposScreenState extends State<GruposScreen> {
                 Text(controller.error!),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: () {
-                    final uid = FirebaseAuth.instance.currentUser!.uid;
-                    controller.cargarGruposUsuario(uid);
-                  },
+                  onPressed: () => controller.cargarGruposUsuario(_uid),
                   child: const Text('Reintentar'),
                 ),
               ],
@@ -119,10 +128,14 @@ class _GruposScreenState extends State<GruposScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Mis grupos',
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Flexible(
+                    child: Text(
+                      'Mis grupos',
+                      style: Theme.of(context).textTheme.titleLarge,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: mostrarDialogoCrearGrupo,
                     icon: const Icon(Icons.add),
