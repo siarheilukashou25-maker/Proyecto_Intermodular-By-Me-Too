@@ -1,0 +1,3 @@
+tags:
+  golden:
+    # Golden tests: generar y comparar solo en Linux.

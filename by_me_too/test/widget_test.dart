@@ -1,30 +1,80 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:by_me_too/main.dart';
+import 'package:by_me_too/app.dart';
+import 'package:by_me_too/widgets/widgets.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Arranca en Grupos con la barra y el botón +', (tester) async {
+    await tester.pumpWidget(const ByMeTooApp());
+    expect(find.byType(ByMeTooBottomBar), findsOneWidget);
+    expect(find.byType(ByMeTooCreateButton), findsOneWidget);
+    expect(find.text('Todavía no tienes grupos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('Cambia de sección sin perder lo escrito (IndexedStack)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ByMeTooApp());
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Tickets'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('tickets_search')), 'Mercadona');
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Exportar mis datos'), findsOneWidget);
+
+    await tester.tap(find.text('Tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mercadona'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('El botón + abre la hoja de nuevo ticket', (tester) async {
+    await tester.pumpWidget(const ByMeTooApp());
+    await tester.tap(find.byType(ByMeTooCreateButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Nuevo ticket'), findsOneWidget);
+
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nuevo ticket'), findsNothing);
+  });
+
+  // Regresión C-I03 (#166): el segundo toque de un doble toque rápido caía en
+  // la barrera del modal mientras subía y cerraba la hoja.
+  for (final int gapMs in [16, 50, 120]) {
+    testWidgets('Doble toque rápido en + deja UNA hoja abierta (${gapMs}ms)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const ByMeTooApp());
+      final Offset plus = tester.getCenter(find.byType(ByMeTooCreateButton));
+
+      await tester.tapAt(plus);
+      await tester.pump(Duration(milliseconds: gapMs));
+      await tester.tapAt(plus); // cae sobre la barrera del modal
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nuevo ticket'), findsOneWidget);
+
+      // Ya terminada la animación, tocar fuera sí la cierra.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Nuevo ticket'), findsNothing);
+    });
+  }
+
+  testWidgets('Sin overflow en pantalla estrecha (320×568)', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ByMeTooApp());
+    for (final String tab in ['Tickets', 'Actividad', 'Perfil', 'Grupos']) {
+      await tester.tap(find.text(tab).last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: tab);
+    }
   });
 }
