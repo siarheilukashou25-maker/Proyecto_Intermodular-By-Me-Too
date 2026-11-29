@@ -2,21 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:by_me_too/app.dart';
+import 'package:by_me_too/repositories/fakes/grupo_repository_fake.dart';
 import 'package:by_me_too/widgets/widgets.dart';
 
 void main() {
   testWidgets('Arranca en Grupos con la barra y el botón +', (tester) async {
-    await tester.pumpWidget(const ByMeTooApp());
+    await tester.pumpWidget(appSinFirebase());
+    await tester.pumpAndSettle(); // espera a que carguen los grupos
     expect(find.byType(ByMeTooBottomBar), findsOneWidget);
     expect(find.byType(ByMeTooCreateButton), findsOneWidget);
-    expect(find.text('Todavía no tienes grupos'), findsOneWidget);
+    expect(find.textContaining('Todavía no tienes grupos'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('Cambia de sección sin perder lo escrito (IndexedStack)', (
     tester,
   ) async {
-    await tester.pumpWidget(const ByMeTooApp());
+    await tester.pumpWidget(appSinFirebase());
 
     await tester.tap(find.text('Tickets'));
     await tester.pumpAndSettle();
@@ -33,7 +35,7 @@ void main() {
   });
 
   testWidgets('El botón + abre la hoja de nuevo ticket', (tester) async {
-    await tester.pumpWidget(const ByMeTooApp());
+    await tester.pumpWidget(appSinFirebase());
     await tester.tap(find.byType(ByMeTooCreateButton));
     await tester.pumpAndSettle();
     expect(find.text('Nuevo ticket'), findsOneWidget);
@@ -49,7 +51,7 @@ void main() {
     testWidgets('Doble toque rápido en + deja UNA hoja abierta (${gapMs}ms)', (
       tester,
     ) async {
-      await tester.pumpWidget(const ByMeTooApp());
+      await tester.pumpWidget(appSinFirebase());
       final Offset plus = tester.getCenter(find.byType(ByMeTooCreateButton));
 
       await tester.tapAt(plus);
@@ -70,7 +72,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const ByMeTooApp());
+    await tester.pumpWidget(appSinFirebase());
     for (final String tab in ['Tickets', 'Actividad', 'Perfil', 'Grupos']) {
       await tester.tap(find.text(tab).last);
       await tester.pumpAndSettle();
@@ -78,3 +80,7 @@ void main() {
     }
   });
 }
+
+/// La app con un repositorio de grupos falso: los tests no usan Firebase.
+ByMeTooApp appSinFirebase() =>
+    ByMeTooApp(gruposRepositorio: GrupoRepositoryFake(), uid: 'usuario-test');
