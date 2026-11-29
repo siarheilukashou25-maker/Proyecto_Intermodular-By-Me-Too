@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme/bymetoo_bottom_bar_theme.dart';
+import '../theme/bymetoo_bottom_bar_theme.dart';
 import 'bymetoo_convex_notched_shape.dart';
 import 'bymetoo_status.dart';
 

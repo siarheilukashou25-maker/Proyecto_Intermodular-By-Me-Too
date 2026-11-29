@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme/bymetoo_bottom_bar_theme.dart';
+import '../theme/bymetoo_bottom_bar_theme.dart';
 import 'bymetoo_status.dart';
 
 /// Botón central `+` para crear una compra (ticket).
