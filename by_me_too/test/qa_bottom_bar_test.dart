@@ -1,4 +1,4 @@
-// T-3.5a / T-3.5b · Tests de widget de `ComprameBottomBar`.
+// T-3.5a / T-3.5b · Tests de widget de `ByMeTooBottomBar`.
 //
 // Escritos ANTES que el widget (tests first), a partir de la especificación
 // de #164 y los criterios de aceptación de #166. La API que se supone está en
@@ -7,7 +7,7 @@
 //
 // Ejecutar: `flutter test` (en Windows: `flutter test --exclude-tags golden`).
 
-import 'package:bymetoo_ui/bymetoo_ui.dart';
+import 'package:by_me_too/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,9 +34,9 @@ Future<List<int>> montarBarra(
       theme: tema,
       home: Scaffold(
         body: const SizedBox.expand(),
-        floatingActionButton: ComprameCreateButton(onPressed: () {}),
+        floatingActionButton: ByMeTooCreateButton(onPressed: () {}),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: ComprameBottomBar(
+        bottomNavigationBar: ByMeTooBottomBar(
           currentIndex: currentIndex,
           onDestinationSelected: habilitada ? pulsados.add : null,
           badgeCounts: badgeCounts,
@@ -85,7 +85,7 @@ void main() {
     testWidgets('R-03 orden: Grupos < Tickets < + < Actividad < Perfil', (tester) async {
       await montarBarra(tester);
       double x(Finder f) => tester.getCenter(f).dx;
-      final mas = x(find.byType(ComprameCreateButton));
+      final mas = x(find.byType(ByMeTooCreateButton));
       expect(x(find.text('Grupos')), lessThan(x(find.text('Tickets'))));
       expect(x(find.text('Tickets')), lessThan(mas));
       expect(mas, lessThan(x(find.text('Actividad'))));
@@ -95,7 +95,7 @@ void main() {
     testWidgets('R-04 el botón + queda centrado', (tester) async {
       await montarBarra(tester);
       final ancho = tester.getSize(find.byType(Scaffold)).width;
-      expect(tester.getCenter(find.byType(ComprameCreateButton)).dx, closeTo(ancho / 2, 1));
+      expect(tester.getCenter(find.byType(ByMeTooCreateButton)).dx, closeTo(ancho / 2, 1));
     });
 
     testWidgets('R-05 la barra tiene la muesca para el botón (NotchedShape)', (tester) async {
@@ -127,15 +127,17 @@ void main() {
       await montarBarra(tester, currentIndex: 0);
       expect(tieneFondoVerde(tester, 'Grupos'), isTrue);
       await montarBarra(tester, currentIndex: 3);
+      await tester.pumpAndSettle(); // el resaltado se anima (AnimatedContainer)
       expect(tieneFondoVerde(tester, 'Grupos'), isFalse);
       expect(tieneFondoVerde(tester, 'Perfil'), isTrue);
     });
 
     testWidgets('S-03 currentIndex fuera de rango lanza AssertionError', (tester) async {
-      expect(() => ComprameBottomBar(currentIndex: -1, onDestinationSelected: (_) {}),
+      expect(() => ByMeTooBottomBar(currentIndex: -1, onDestinationSelected: (_) {}),
           throwsAssertionError);
-      expect(() => ComprameBottomBar(currentIndex: 4, onDestinationSelected: (_) {}),
-          throwsAssertionError);
+      // El límite superior depende del número de destinos, así que se comprueba al pintar.
+      await montarBarra(tester, currentIndex: 4);
+      expect(tester.takeException(), isA<AssertionError>());
     });
   });
 
@@ -157,14 +159,14 @@ void main() {
       expect(pulsados, [3]);
     });
 
-    // I-03 tap en la pestaña ya activa: pendiente de decidir (Elias/Roberto).
-    // Cuando se decida, cambiar el valor esperado y quitar `skip`.
-    testWidgets('I-03 tap en la pestaña ya activa', (tester) async {
+    // I-03 decidido por Elias (29/11): se llama igualmente (la app no hace nada;
+    // así se puede usar en el futuro para volver al principio de la pantalla).
+    testWidgets('I-03 tap en la pestaña ya activa también llama al callback', (tester) async {
       final pulsados = await montarBarra(tester, currentIndex: 2);
       await tester.tap(find.text('Actividad'));
       await tester.pump();
       expect(pulsados, [2]);
-    }, skip: true);
+    });
 
     testWidgets('I-04 deshabilitada (callback null): los taps no hacen nada', (tester) async {
       final pulsados = await montarBarra(tester, habilitada: false);
@@ -183,6 +185,19 @@ void main() {
         matching: find.byWidgetPredicate((w) => w is Opacity && (w.opacity - 0.38).abs() < 0.05),
       );
       expect(opacidades, findsWidgets);
+    });
+
+    // I-06 pedido por Elias (29/11): «los efectos al pulsar».
+    // Aquí se comprueba la configuración; el aspecto se revisa a mano en el emulador.
+    testWidgets('I-06 cada pestaña tiene efecto al pulsar (ripple visible)', (tester) async {
+      await montarBarra(tester, currentIndex: 0);
+      for (final texto in etiquetas) {
+        final ink = tester.widget<InkWell>(
+            find.ancestor(of: find.text(texto), matching: find.byType(InkWell)));
+        expect(ink.onTap, isNotNull, reason: texto);
+        expect(ink.splashColor, isNotNull, reason: texto);
+        expect(ink.splashColor!.a, greaterThan(0), reason: '$texto: ripple transparente');
+      }
     });
   });
 
@@ -231,7 +246,7 @@ void main() {
       await montarBarra(tester);
       final rects = [
         for (final e in etiquetas) tester.getRect(find.text(e)),
-        tester.getRect(find.byType(ComprameCreateButton)),
+        tester.getRect(find.byType(ByMeTooCreateButton)),
       ];
       for (var a = 0; a < rects.length; a++) {
         for (var b = a + 1; b < rects.length; b++) {
@@ -254,7 +269,7 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: MaterialApp(
             home: Scaffold(
-              bottomNavigationBar: ComprameBottomBar(currentIndex: 0, onDestinationSelected: (_) {}),
+              bottomNavigationBar: ByMeTooBottomBar(currentIndex: 0, onDestinationSelected: (_) {}),
             ),
           ),
         ),

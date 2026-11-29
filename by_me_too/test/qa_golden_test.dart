@@ -7,7 +7,7 @@
 @Tags(['golden'])
 library;
 
-import 'package:bymetoo_ui/bymetoo_ui.dart';
+import 'package:by_me_too/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,9 +19,9 @@ Widget pantalla({required int indice, required Brightness brillo, double escala 
       theme: ThemeData(brightness: brillo),
       home: Scaffold(
         backgroundColor: const Color(0xFFFAFAFA),
-        floatingActionButton: ComprameCreateButton(onPressed: () {}),
+        floatingActionButton: ByMeTooCreateButton(onPressed: () {}),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: ComprameBottomBar(currentIndex: indice, onDestinationSelected: (_) {}),
+        bottomNavigationBar: ByMeTooBottomBar(currentIndex: indice, onDestinationSelected: (_) {}),
       ),
     ),
   );

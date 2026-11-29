@@ -1,9 +1,10 @@
-// T-3.5a / T-3.5b · Tests de widget de `ComprameCreateButton`.
+// T-3.5a / T-3.5b · Tests de widget de `ByMeTooCreateButton`.
 //
 // Escritos ANTES que el widget, a partir de los criterios de #166.
-// API supuesta: `ComprameCreateButton({VoidCallback? onPressed})`.
+// API supuesta: `ByMeTooCreateButton({VoidCallback? onPressed})`.
 
-import 'package:bymetoo_ui/bymetoo_ui.dart';
+import 'package:by_me_too/app.dart';
+import 'package:by_me_too/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,11 +18,11 @@ Future<List<int>> montarBoton(WidgetTester tester, {bool habilitado = true}) asy
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        floatingActionButton: ComprameCreateButton(
+        floatingActionButton: ByMeTooCreateButton(
           onPressed: habilitado ? () => pulsaciones.add(1) : null,
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: ComprameBottomBar(currentIndex: 0, onDestinationSelected: (_) {}),
+        bottomNavigationBar: ByMeTooBottomBar(currentIndex: 0, onDestinationSelected: (_) {}),
       ),
     ),
   );
@@ -52,7 +53,7 @@ void main() {
 
     testWidgets('C-R03 sobresale de la barra (≈ 50 %)', (tester) async {
       await montarBoton(tester);
-      final boton = tester.getRect(find.byType(ComprameCreateButton));
+      final boton = tester.getRect(find.byType(ByMeTooCreateButton));
       final barra = tester.getRect(find.byType(BottomAppBar));
       expect(boton.top, lessThan(barra.top), reason: 'el botón empieza por encima de la barra');
       expect(boton.bottom, greaterThan(barra.top), reason: 'y entra en la muesca');
@@ -62,7 +63,7 @@ void main() {
   group('I · interacción', () {
     testWidgets('C-I01 un tap llama a onPressed una vez', (tester) async {
       final pulsaciones = await montarBoton(tester);
-      await tester.tap(find.byType(ComprameCreateButton));
+      await tester.tap(find.byType(ByMeTooCreateButton));
       await tester.pump();
       expect(pulsaciones.length, 1);
     });
@@ -72,29 +73,31 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            floatingActionButton: ComprameCreateButton(onPressed: () {}),
+            floatingActionButton: ByMeTooCreateButton(onPressed: () {}),
             floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-            bottomNavigationBar: ComprameBottomBar(currentIndex: 1, onDestinationSelected: pestanas.add),
+            bottomNavigationBar: ByMeTooBottomBar(currentIndex: 1, onDestinationSelected: pestanas.add),
           ),
         ),
       );
-      await tester.tap(find.byType(ComprameCreateButton));
+      await tester.tap(find.byType(ByMeTooCreateButton));
       await tester.pump();
       expect(pestanas, isEmpty);
     });
 
-    // C-I03 doble tap rápido: pendiente de decidir (¿una ventana o dos?).
+    // C-I03 decidido por Elias (29/11): un doble tap rápido abre una sola ventana,
+    // El widget no tiene lógica: lo evita la pantalla (HomeShell), así que se prueba con la app.
     testWidgets('C-I03 doble tap rápido abre una sola ventana', (tester) async {
-      final pulsaciones = await montarBoton(tester);
-      await tester.tap(find.byType(ComprameCreateButton));
-      await tester.tap(find.byType(ComprameCreateButton));
-      await tester.pump();
-      expect(pulsaciones.length, 1);
-    }, skip: true);
+      await tester.pumpWidget(const ByMeTooApp());
+      await tester.tap(find.byType(ByMeTooCreateButton));
+      await tester.pump(const Duration(milliseconds: 100)); // doble tap real ≈ 100–200 ms
+      await tester.tap(find.byType(ByMeTooCreateButton), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Nuevo ticket'), findsOneWidget);
+    });
 
     testWidgets('C-I04 deshabilitado (onPressed null): no hace nada y no lanza error', (tester) async {
       await montarBoton(tester, habilitado: false);
-      await tester.tap(find.byType(ComprameCreateButton), warnIfMissed: false);
+      await tester.tap(find.byType(ByMeTooCreateButton), warnIfMissed: false);
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
@@ -104,16 +107,26 @@ void main() {
       expect(fab(tester).backgroundColor, const Color(0xFFE2E8E5));
       expect(fab(tester).elevation ?? 0, 0);
     });
+
+    // C-I06 pedido por Elias (29/11): «los efectos al pulsar».
+    // Aquí se comprueba la configuración; el aspecto se revisa a mano en el emulador.
+    testWidgets('C-I06 el + tiene ripple y sube al pulsar', (tester) async {
+      await montarBoton(tester);
+      final f = fab(tester);
+      expect(f.splashColor, isNotNull);
+      expect(f.splashColor!.a, greaterThan(0));
+      expect(f.highlightElevation, greaterThan(f.elevation!));
+    });
   });
 
   group('A · accesibilidad', () {
     testWidgets('C-A01 tooltip y etiqueta «Crear nueva compra»', (tester) async {
       final handle = tester.ensureSemantics();
       await montarBoton(tester);
-      expect(find.byTooltip('Crear nueva compra'), findsOneWidget);
-      // El lector de pantalla lo anuncia (como etiqueta o como tooltip).
-      final nodo = tester.getSemantics(find.byType(FloatingActionButton));
-      expect('${nodo.label} ${nodo.tooltip}', contains('Crear nueva compra'));
+      // Tooltip visual (excluido de la semántica para que no se lea dos veces).
+      expect(tester.widget<Tooltip>(find.byType(Tooltip)).message, 'Crear nueva compra');
+      // El lector de pantalla lo anuncia como etiqueta del botón.
+      expect(find.bySemanticsLabel('Crear nueva compra'), findsOneWidget);
       handle.dispose();
     });
 
