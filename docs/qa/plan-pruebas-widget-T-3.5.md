@@ -1,156 +1,167 @@
-# T-3.5 · Plan de pruebas de widget: `ByMeTooBottomBar`
+# T-3.5 · Plan de pruebas de widget: `ComprameBottomBar` y `ComprameCreateButton`
 
-**Responsable:** Sergei (DevOps & QA) · **Sprint 3** (16–30 nov 2026)
-**Base:** especificación de Elias en #164 (23/11/2026) · **Implementación:** Roberto (T-3.2a/b)
+**Versión:** 2.0 (29/11/2026) · **Responsable:** Sergei (DevOps & QA) · **Sprint 3** (16–30 nov 2026)
+**Base:** especificación de Elias en #164 (23 y 25/11) y criterios de aceptación de #166 (28/11) · **Implementación:** Roberto (T-3.2a/b, T-3.3a/b)
+
+> **Cambios respecto a la v1 (24/11):** la especificación pasó de un widget (`ByMeTooBottomBar`) a **dos**: la barra `ComprameBottomBar` y el botón central `ComprameCreateButton`. La pestaña «Listas» ahora es «Tickets», el callback se llama `onDestinationSelected` y se añaden el estado deshabilitado, las insignias y la etiqueta «Crear nueva compra». Los tests ya están escritos (sección 6) antes que el widget.
 
 ## 1. Objetivo y alcance
 
-Comprobar con `flutter_test` que la barra inferior `ByMeTooBottomBar` cumple la especificación: se pinta bien, marca la pestaña activa, avisa al pulsar cada elemento, es accesible y no se rompe con temas, textos grandes o pantallas estrechas.
+Comprobar con `flutter_test` que la barra inferior y el botón central cumplen los criterios de #166: se pintan bien, marcan la pestaña activa, avisan al pulsar, son accesibles y no se rompen con temas, textos grandes o pantallas estrechas.
 
 | Dentro del alcance | Fuera del alcance |
 |---|---|
-| El widget `ByMeTooBottomBar` del paquete `bymetoo_ui` | Contenido de las pantallas Grupos, Listas, Actividad y Perfil |
-| Su uso dentro de un `Scaffold` (botón `+` acoplado) | El formulario del ticket de compra |
-| Pruebas golden de su aspecto | Pruebas en dispositivo real (T-3.8) |
+| `ComprameBottomBar` y `ComprameCreateButton` del paquete `bymetoo_ui` | Contenido de las pantallas Grupos, Tickets, Actividad y Perfil |
+| Su uso dentro de un `Scaffold` (botón acoplado con `centerDocked`) | La ventana modal del ticket y los borradores (marcados como «futura implantación» en #166) |
+| Golden tests de su aspecto | Pruebas en dispositivo real (T-3.8) |
 
 ## 2. API que se supone
 
-La especificación todavía no tiene tabla de parámetros. El plan supone esta API y se ajusta cuando Roberto la publique:
+Sacada de #166. Si Roberto usa otros nombres, solo hay que cambiarlos en las funciones `montarBarra()` y `montarBoton()` de los tests.
+
+**`ComprameBottomBar`**
 
 | Parámetro | Tipo | Obligatorio | Qué hace |
 |---|---|---|---|
-| `currentIndex` | `int` (0–3) | Sí | Pestaña activa: 0 Grupos, 1 Listas, 2 Actividad, 3 Perfil |
-| `onTabSelected` | `ValueChanged<int>` | Sí | Se llama con el índice de la pestaña pulsada |
-| `onCreatePurchase` | `VoidCallback` | Sí | Se llama al pulsar el botón central `+` |
+| `currentIndex` | `int` (0–3) | Sí | Pestaña activa: 0 Grupos, 1 Tickets, 2 Actividad, 3 Perfil |
+| `onDestinationSelected` | `ValueChanged<int>?` | No | Se llama con el índice pulsado. Si es `null`, la barra está deshabilitada |
+| `badgeCounts` | `List<int>` | No (`[0,0,0,0]`) | Número de la insignia de cada pestaña; 0 = sin insignia (opcional en #166) |
 
-Uso esperado: `Scaffold(bottomNavigationBar: ByMeTooBottomBar(...), floatingActionButton: ..., floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked)`. Hay que confirmar con Roberto si el botón `+` va dentro del widget o lo pone la pantalla.
+**`ComprameCreateButton`**
+
+| Parámetro | Tipo | Obligatorio | Qué hace |
+|---|---|---|---|
+| `onPressed` | `VoidCallback?` | No | Se llama al pulsar (la app abre aquí el ticket, `onCreateTicketTap`). Si es `null`, el botón está deshabilitado |
+
+Uso: `Scaffold(bottomNavigationBar: ComprameBottomBar(...), floatingActionButton: ComprameCreateButton(...), floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked)`.
 
 ## 3. Herramientas
 
 - `flutter_test` (incluido en el SDK): `testWidgets`, `WidgetTester`, `find`, `expect`.
-- Directrices de accesibilidad de `flutter_test`: `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`.
+- Guías de accesibilidad de `flutter_test`: `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`.
 - Golden tests: `matchesGoldenFile` y `flutter test --update-goldens`.
-- Flutter 3.50.1 (la versión fijada del equipo). En esta versión los widgets de Material están en el paquete `material_ui` (`import 'package:material_ui/material_ui.dart';`); `package:flutter/material.dart` está obsoleto desde 3.47 y `flutter analyze` lo marca.
+- Flutter 3.50.1. Los widgets de Material están en el paquete `material_ui` (`import 'package:material_ui/material_ui.dart';`).
 
 ## 4. Criterio de aceptación
 
-- Todos los casos de las secciones 5.1 a 5.6 pasan con `flutter test`.
+- Todos los casos pasan con `flutter test` (salvo los marcados como «pendiente de decidir», que llevan `skip`).
 - `flutter analyze` sin errores.
-- Cada fallo encontrado se registra como issue con la plantilla de bug y se enlaza al caso (p. ej. «I-03»).
+- Cada fallo se registra como issue con la plantilla de bug y se enlaza al caso (p. ej. «I-01»).
 
 ## 5. Casos de prueba
 
-Cada caso monta el widget en un `MaterialApp` + `Scaffold` con `currentIndex` y callbacks que registran las llamadas.
+### 5.1 `ComprameBottomBar` · `test/comprame_bottom_bar_test.dart`
 
-### 5.1 Renderizado (R) · T-3.5a
+**Renderizado (R) · T-3.5a**
+
+| ID | Qué se comprueba | Resultado esperado (#166) |
+|---|---|---|
+| R-01 | Tipo de widget | Hay un `BottomAppBar` |
+| R-02 | Pestañas | «Grupos», «Tickets», «Actividad» y «Perfil», una vez cada una |
+| R-03 | Orden | Grupos < Tickets < `+` < Actividad < Perfil |
+| R-04 | Botón central | El `+` está centrado horizontalmente |
+| R-05 | Muesca | `BottomAppBar.shape` es un `NotchedShape` |
+| R-06 | Superficie | Fondo blanco puro `#FFFFFF` |
+
+**Selección (S) · T-3.5b**
 
 | ID | Qué se comprueba | Resultado esperado |
 |---|---|---|
-| R-01 | Hay un `BottomAppBar` | `find.byType(BottomAppBar)` encuentra uno |
-| R-02 | Textos de las pestañas | Aparecen «Grupos», «Listas», «Actividad» y «Perfil», una vez cada uno |
-| R-03 | Orden de izquierda a derecha | Grupos < Listas < `+` < Actividad < Perfil (posición X con `tester.getCenter`) |
-| R-04 | Botón central | Hay un botón con el icono `+` centrado horizontalmente |
-| R-05 | Recorte (notch) | `BottomAppBar.shape` es un `NotchedShape` (p. ej. `CircularNotchedRectangle`) |
-| R-06 | Ubicación del botón | `Scaffold.floatingActionButtonLocation == centerDocked` |
+| S-01 | `currentIndex` 0–3 | Solo la pestaña activa tiene fondo verde menta (`#81DAAB` con transparencia) y texto en negrita |
+| S-02 | Cambiar `currentIndex` | El resaltado se mueve a la nueva pestaña |
+| S-03 | `currentIndex` −1 o 4 | Lanza `AssertionError` |
 
-### 5.2 Selección (S) · T-3.5a
+**Interacción (I) · T-3.5a**
 
 | ID | Qué se comprueba | Resultado esperado |
 |---|---|---|
-| S-01 | `currentIndex` 0, 1, 2, 3 (test parametrizado con bucle) | Solo la pestaña de ese índice aparece como seleccionada |
-| S-02 | El indicador no depende solo del color | La pestaña activa cambia también el icono (relleno/contorno) o tiene un contenedor de fondo |
-| S-03 | Semántica de selección | La pestaña activa tiene `isSelected: true` en su nodo de `Semantics`; las demás, `false` |
-| S-04 | `currentIndex` fuera de rango (−1, 4) | Lanza `AssertionError` (`expect(() => ..., throwsAssertionError)`) |
-| S-05 | Reconstrucción con otro `currentIndex` | Al hacer `pumpWidget` con un índice nuevo, el resaltado se mueve |
+| I-01 | Tap en cada pestaña | `onDestinationSelected` se llama una vez con 0, 1, 2 o 3 |
+| I-02 | Tap en el icono, no en el texto | También funciona |
+| I-03 | Tap en la pestaña ya activa | **Pendiente de decidir** (test con `skip`) |
+| I-04 | Deshabilitada (`onDestinationSelected: null`) | Los taps no hacen nada y no hay excepciones |
+| I-05 | Deshabilitada | Se ve atenuada (opacidad ≈ 38 %) |
 
-### 5.3 Interacción (I) · T-3.5a
-
-| ID | Qué se comprueba | Resultado esperado |
-|---|---|---|
-| I-01 | Tap en cada pestaña | `onTabSelected` se llama una vez con 0, 1, 2 o 3 |
-| I-02 | Tap en «Listas» | `onTabSelected(1)` (el ejemplo de la plantilla de bug) |
-| I-03 | Tap en la pestaña ya activa | Comportamiento a decidir con Roberto: no llamar, o llamar igualmente. El test fija la decisión |
-| I-04 | Tap en `+` | `onCreatePurchase` se llama una vez y `onTabSelected` no se llama |
-| I-05 | Tap en `+` no cambia la pestaña | Tras el tap, la pestaña activa sigue siendo la misma |
-| I-06 | Dos taps rápidos en `+` | Queda registrado qué pasa (¿una hoja o dos?). Se decide con Roberto |
-| I-07 | Integración: `+` abre la hoja inferior | En una pantalla de prueba con `showModalBottomSheet`, tras `pumpAndSettle` aparece un `BottomSheet` |
-| I-08 | Integración: no se pierde el estado | Con `IndexedStack` en la pantalla: escribir en un `TextField` de Listas, ir a Perfil y volver; el texto sigue |
-
-### 5.4 Accesibilidad (A) · T-3.5a
+**Insignias (B) · T-3.5b (opcional en #166)**
 
 | ID | Qué se comprueba | Resultado esperado |
 |---|---|---|
-| A-01 | Tamaño mínimo táctil iOS (44×44) | `meetsGuideline(iOSTapTargetGuideline)` |
-| A-02 | Tamaño mínimo táctil Android (48×48) | `meetsGuideline(androidTapTargetGuideline)` |
-| A-03 | Todos los elementos pulsables tienen etiqueta | `meetsGuideline(labeledTapTargetGuideline)` |
-| A-04 | Etiqueta del botón central | `find.bySemanticsLabel('Crear compra')` encuentra el botón |
-| A-05 | Contraste de los textos | `meetsGuideline(textContrastGuideline)` en tema claro y oscuro |
-| A-06 | Espacio entre botones | Los rectángulos de los 5 elementos no se solapan (`tester.getRect`) |
+| B-01 | `badgeCounts` con un 3 en Tickets | Aparece el número 3 |
+| B-02 | Todos a 0 | No aparece ninguna insignia |
 
-Para A-01..A-05 hace falta `final handle = tester.ensureSemantics();` al principio y `handle.dispose();` al final.
-
-### 5.5 Tema y tamaños (T) · T-3.5a
+**Accesibilidad (A) · T-3.5a**
 
 | ID | Qué se comprueba | Resultado esperado |
 |---|---|---|
-| T-01 | Tema claro y oscuro | Se pinta sin excepciones; los colores salen del `ThemeData`, no fijos en el `build` |
-| T-02 | Texto grande (`TextScaler.linear(2.0)`) | Sin overflow (`tester.takeException()` es `null`) |
-| T-03 | Pantalla estrecha (320×568) | Sin overflow y los 5 elementos visibles |
-| T-04 | Pantalla ancha (tablet 1024×768) | Sin overflow; la barra ocupa todo el ancho |
+| A-01 | Área táctil Android | `meetsGuideline(androidTapTargetGuideline)` (48×48) |
+| A-02 | Área táctil iOS | `meetsGuideline(iOSTapTargetGuideline)` (44×44) |
+| A-03 | Etiquetas | `meetsGuideline(labeledTapTargetGuideline)` |
+| A-04 | Contraste | `meetsGuideline(textContrastGuideline)` |
+| A-05 | Separación | Los 5 elementos no se solapan |
 
-### 5.6 Golden (G) · T-3.5b
-
-| ID | Imagen | Configuración |
-|---|---|---|
-| G-01..G-04 | `goldens/bottom_bar_tab0..3_light.png` | `currentIndex` 0–3, tema claro, 390×844 |
-| G-05..G-08 | `goldens/bottom_bar_tab0..3_dark.png` | `currentIndex` 0–3, tema oscuro |
-| G-09 | `goldens/bottom_bar_textscale2.png` | Tema claro, `TextScaler.linear(2.0)` |
-
-Reglas para los golden:
-- Las imágenes se generan y se comparan **solo en Linux** (la CI usa `ubuntu-latest`), porque Windows y macOS pintan las fuentes distinto y darían falsos fallos.
-- Los tests golden llevan `tags: ['golden']`. En Windows se ejecuta `flutter test --exclude-tags golden`.
-- Para regenerar: `flutter test --tags golden --update-goldens` en Linux, y se revisa el cambio de imagen en el PR.
-
-### 5.7 Tests con datos (D) · T-3.5b
-
-El widget no conoce los datos (T-3.3a), así que los mocks solo hacen falta en la integración con la app. Cuando exista el repositorio abstracto de Pablo (T-3.4a), se usa `mocktail` (`dev_dependencies: mocktail`) para simularlo.
+**Tema y tamaños (T) · T-3.5b**
 
 | ID | Qué se comprueba | Resultado esperado |
 |---|---|---|
-| D-01 | El controller (T-3.4b) recibe `onTabSelected` | Con un repositorio simulado, el índice del controller cambia y la barra se repinta |
-| D-02 | Error del repositorio al abrir Listas | La barra sigue funcionando; la pantalla muestra el error |
+| T-01 | Tema oscuro | Sin excepciones |
+| T-02 | Texto al 200 % | Sin desbordamiento |
+| T-03 | Pantalla de 320 px | Sin desbordamiento y las 4 pestañas visibles |
+| T-04 | Tablet de 1024 px | La barra ocupa todo el ancho |
 
-## 6. Estructura de ficheros
+### 5.2 `ComprameCreateButton` · `test/comprame_create_button_test.dart`
 
-```
-packages/bymetoo_ui/
-  lib/src/bymetoo_bottom_bar.dart        ← Roberto
-  test/bymetoo_bottom_bar_test.dart      ← R, S, I-01..I-06, A, T
-  test/bymetoo_bottom_bar_golden_test.dart ← G
-  test/goldens/*.png
-by_me_too/
-  test/navegacion_test.dart              ← I-07, I-08 (integración con pantallas)
-dart_test.yaml                           ← declara la etiqueta golden
-```
+| ID | Qué se comprueba | Resultado esperado (#166) |
+|---|---|---|
+| C-R01 | Tipo y forma | `FloatingActionButton` con `CircleBorder` |
+| C-R02 | Colores | Fondo `#81DAAB`, icono `Icons.add` en `#1A202C` |
+| C-R03 | Posición | Sobresale por encima de la barra y entra en la muesca |
+| C-I01 | Un tap | `onPressed` se llama una vez |
+| C-I02 | Tap en `+` | No cambia la pestaña activa (no llama a `onDestinationSelected`) |
+| C-I03 | Doble tap rápido | **Pendiente de decidir** (test con `skip`) |
+| C-I04 | Deshabilitado (`onPressed: null`) | No hace nada y no lanza excepciones |
+| C-I05 | Deshabilitado | Fondo `#E2E8E5` y sin elevación |
+| C-A01 | Etiqueta | Tooltip y etiqueta semántica «Crear nueva compra» |
+| C-A02 | Tamaño | Al menos 48×48 (56×56 estándar) |
+| C-A03 | Guías | Cumple `androidTapTargetGuideline` y `labeledTapTargetGuideline` |
+
+### 5.3 Golden (G) · T-3.5b · `test/comprame_golden_test.dart`
+
+| Imagen | Configuración |
+|---|---|
+| `goldens/barra_tab0..3_claro.png` | Pestañas 0–3, tema claro, 390×844 |
+| `goldens/barra_tab0..3_oscuro.png` | Pestañas 0–3, tema oscuro |
+| `goldens/barra_texto_200.png` | Tema claro, texto al 200 % |
+
+- Se generan y se comparan **solo en Linux**: Windows y macOS pintan las fuentes distinto y darían falsos fallos.
+- Llevan la etiqueta `golden` (`dart_test.yaml`). En Windows: `flutter test --exclude-tags golden`.
+- Generar: `flutter test --tags golden --update-goldens`, y revisar las imágenes en el PR.
+
+### 5.4 Tests con datos (D) · T-3.5b
+
+Los widgets no conocen los datos (T-3.3a), así que los mocks solo hacen falta en la integración con la app (T-3.6). Cuando exista el repositorio de Pablo (T-3.4a, #176), se usará `mocktail`. Si no llega a tiempo, queda **fuera de alcance del Sprint 3**.
+
+## 6. Estado de los tests (29/11)
+
+Los tests de 5.1–5.3 **ya están escritos** (rama `siarhei-tests-widget`), antes que el widget. Se comprobaron contra una implementación mínima de prueba que sigue #166: **todos pasan** salvo los dos pendientes de decidir (`skip`). Cuando Roberto suba el widget a `lib/src/` y lo exporte en `lib/bymetoo_ui.dart`, basta con ejecutar `flutter test`.
 
 ## 7. Dependencias y puntos abiertos
 
-| Depende de | Estado (24/11) |
+| Depende de | Estado (29/11) |
 |---|---|
-| Especificación #164 (Elias) | Hecha, falta la tabla de parámetros |
-| Widget T-3.2a/b (Roberto) | Sin empezar |
-| Proyecto Flutter base | Hecho (`by_me_too/`, rama `siarhei-branch`) |
-| Paquete `packages/bymetoo_ui` (T-3.7a) | Hecho el esqueleto |
-| Repositorio y modelo (T-3.4a, Pablo) | Sin empezar; necesario para los tests con datos |
+| Especificación #164 y criterios #166 (Elias) | Hechos; falta la etiqueta `approved` en #166 |
+| Widgets T-3.2a/b, T-3.3a/b (Roberto) | **Sin código en el repositorio** |
+| Paquete `packages/bymetoo_ui` (T-3.7a) | Hecho |
+| Repositorio y modelo T-3.4a (Pablo) | Sin empezar; solo para los tests con datos |
 
-Puntos a decidir con Roberto: API final (sección 2); quién pone el botón `+`; I-03 (tap en la pestaña activa); I-06 (doble tap en `+`); etiqueta exacta del botón central.
+**Puntos a decidir:**
+1. I-03: tap en la pestaña ya activa, ¿se llama a `onDestinationSelected` o no?
+2. C-I03: doble tap rápido en `+`, ¿una ventana o dos?
+3. Nombre definitivo del widget: `ComprameBottomBar` (#166) o `ByMeTooBottomBar` (#164).
+
+**Resueltos desde la v1:** el botón `+` es un widget aparte (`ComprameCreateButton`) que pone la pantalla; su etiqueta es «Crear nueva compra».
 
 ## Fuentes
 
 - Flutter Docs, *An introduction to widget testing*: https://docs.flutter.dev/cookbook/testing/widget/introduction
-- Flutter Docs, *Tap, drag, and enter text*: https://docs.flutter.dev/cookbook/testing/widget/tap-drag
-- API `flutter_test` – `meetsGuideline` / `AccessibilityGuideline`: https://api.flutter.dev/flutter/flutter_test/AccessibilityGuideline-class.html
-- API `matchesGoldenFile`: https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html
-- API `BottomAppBar`: https://api.flutter.dev/flutter/material/BottomAppBar-class.html
-- Apple, *Human Interface Guidelines – Accessibility* (44×44 pt): https://developer.apple.com/design/human-interface-guidelines/accessibility
-- Material Design, *Accessibility – touch targets* (48×48 dp): https://m3.material.io/foundations/designing/structure
+- Flutter Docs, *Accessibility testing* (`meetsGuideline`): https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility#testing-accessibility
+- Flutter API, `matchesGoldenFile`: https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html
+- Material Design 3, *Bottom app bar*: https://m3.material.io/components/bottom-app-bar/overview
