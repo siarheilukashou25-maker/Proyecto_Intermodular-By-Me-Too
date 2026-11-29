@@ -2,10 +2,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../models/ticket.dart';
+import '../../services/ticket_json_service.dart';
 import '../interfaces/ticket_repository.dart';
 
 class TicketRepositoryFirebase implements TicketRepository {
   final FirebaseFirestore firestore;
+  final TicketJsonService servicioJson = TicketJsonService();
 
   TicketRepositoryFirebase({
     FirebaseFirestore? firestore,
@@ -13,6 +15,18 @@ class TicketRepositoryFirebase implements TicketRepository {
 
   CollectionReference<Map<String, dynamic>> get tickets =>
       firestore.collection('tickets');
+
+  Future<List<Ticket>> _convertirTickets(
+    List<Map<String, dynamic>> datos,
+  ) async {
+    if (datos.length >= 500) {
+      return await servicioJson.procesarTickets(datos);
+    }
+
+    return datos.map((json) {
+      return Ticket.fromJson(json);
+    }).toList();
+  }
 
   @override
   Future<Ticket?> obtenerTicket(String id) async {
@@ -31,9 +45,11 @@ class TicketRepositoryFirebase implements TicketRepository {
         .where('grupoId', isEqualTo: grupoId)
         .get();
 
-    return consulta.docs.map((documento) {
-      return Ticket.fromJson(documento.data());
+    final datos = consulta.docs.map((documento) {
+      return documento.data();
     }).toList();
+
+    return await _convertirTickets(datos);
   }
 
   @override
@@ -42,9 +58,11 @@ class TicketRepositoryFirebase implements TicketRepository {
         .where('compradorUid', isEqualTo: uid)
         .get();
 
-    return consulta.docs.map((documento) {
-      return Ticket.fromJson(documento.data());
+    final datos = consulta.docs.map((documento) {
+      return documento.data();
     }).toList();
+
+    return await _convertirTickets(datos);
   }
 
   @override
