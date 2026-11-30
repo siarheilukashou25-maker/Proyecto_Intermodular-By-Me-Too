@@ -4,6 +4,7 @@
 // API supuesta: `ByMeTooCreateButton({VoidCallback? onPressed})`.
 
 import 'package:by_me_too/app.dart';
+import 'package:by_me_too/repositories/fakes/grupo_repository_fake.dart';
 import 'package:by_me_too/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +88,7 @@ void main() {
     // C-I03 decidido por Elias (29/11): un doble tap rápido abre una sola ventana,
     // El widget no tiene lógica: lo evita la pantalla (HomeShell), así que se prueba con la app.
     testWidgets('C-I03 doble tap rápido abre una sola ventana', (tester) async {
-      await tester.pumpWidget(const ByMeTooApp());
+      await tester.pumpWidget(appSinFirebase());
       await tester.tap(find.byType(ByMeTooCreateButton));
       await tester.pump(const Duration(milliseconds: 100)); // doble tap real ≈ 100–200 ms
       await tester.tap(find.byType(ByMeTooCreateButton), warnIfMissed: false);
@@ -146,3 +147,7 @@ void main() {
     });
   });
 }
+
+/// La app con un repositorio de grupos falso: los tests no usan Firebase.
+ByMeTooApp appSinFirebase() =>
+    ByMeTooApp(gruposRepositorio: GrupoRepositoryFake(), uid: 'usuario-test');
