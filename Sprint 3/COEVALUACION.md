@@ -2,18 +2,18 @@
 Yo Siarhei
 | | Pablo | Roberto | Elias |
 |--|--|--|--|
-|Nota| 10 | 10 | 10 |
+|Nota|  |  |  |
 
 
 Yo Pablo
 | | Siarhei | Roberto | Elias |
 |--|--|--|--|
-|Nota| 10 | 10 | 10 |
+|Nota|  |  |  |
 
 Yo Roberto
 | | Siarhei | Roberto | Elias |
 |--|--|--|--|
-|Nota|10  |10  |10  |
+|Nota|  |  |  |
 
 Yo Elías
 | | Pablo | Roberto | Siarhei |
