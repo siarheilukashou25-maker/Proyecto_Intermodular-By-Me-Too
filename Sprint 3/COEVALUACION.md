@@ -2,7 +2,7 @@
 Yo Siarhei
 | | Pablo | Roberto | Elias |
 |--|--|--|--|
-|Nota|  |  |  |
+|Nota| 10 | 9.5 | 10 |
 
 
 Yo Pablo
