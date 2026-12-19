@@ -10,15 +10,16 @@
 | ----- | ----- | ----- | ----- | :---: |
 | [HU-001](HU01.md) | Registro e inicio de sesión | USR-01 | NF-01 | Must |
 | [HU-002](HU02.md) | Crear un grupo e invitar a miembros | USR-02 | NF-02 | Must |
-| [HU-003](HU03.md) | Lista de la compra compartida en tiempo real | USR-03 | NF-03, NF-04, NF-05 | Must |
+| [HU-003](HU03.md) | Listas de la compra compartidas en tiempo real | USR-03 | NF-03, NF-04, NF-05 | Must |
 | [HU-004](HU04.md) | Registrar un ticket y asignar los productos | USR-03 | NF-06, NF-07 | Must |
 | [HU-005](HU05.md) | Ver el reparto y el saldo de cada miembro | USR-03 | NF-08, NF-09 | Must |
 | [HU-006](HU06.md) | Liquidar deudas y cerrar el periodo | USR-03, USR-04 | NF-10, NF-11, NF-12 | Should |
 | [HU-007](HU07.md) | Administrar el grupo y sus miembros | USR-04 | NF-02 (ampliada) | Should |
 | [HU-008](HU08.md) | Exportar mis datos y eliminar mi cuenta | USR-02 | NF-14 | Should |
 | [HU-009](HU09.md) | Suscripción Pro | USR-02, USR-05 | NF-15 | Could |
+| [HU-022](HU22.md) | Registrar y consultar mis compras personales | USR-02 | Ampliación del perfil USR-02 (sin NF asignada) | Should (propuesta) |
 
-La prioridad es la de las necesidades en PD-2.2; la priorización MoSCoW definitiva de las HU corresponde a la tarea #241.
+Las prioridades existentes son las de PD-2.2; la de HU-022 es una propuesta. Las ampliaciones de HU-003/004/005/006/008 se documentan en `CambiosAlcanceSprint4.md`. La priorización MoSCoW definitiva de las HU corresponde a la tarea #241.
 
 ## Filtro INVEST
 
@@ -33,6 +34,7 @@ La prioridad es la de las necesidades en PD-2.2; la priorización MoSCoW definit
 | HU-007 | ✅ Solo necesita grupos | ✅ | ✅ | ✅ | ✅ | ✅ Reglas probadas en el emulador |
 | HU-008 | ✅ | ✅ Formatos ampliables | ✅ Obligación del RGPD | ✅ | ✅ | ✅ |
 | HU-009 | ✅ | ✅ Precio por decidir | ✅ Modelo de negocio | 🔸 Depende de la configuración de las tiendas | ✅ | ✅ Compras de prueba |
+| HU-022 | 🔸 Necesita autenticación | ✅ | ✅ Control privado de gastos | ✅ | ✅ | ✅ Aislamiento y total verificables |
 
 ✅ cumple · 🔸 cumple con matices (explicados en la celda)
 
@@ -62,18 +64,18 @@ No son roles de autenticación de la aplicación. Una persona puede asumir vario
 
 | HU | Título | Perfil técnico | HU funcionales relacionadas | Prioridad propuesta |
 | --- | --- | --- | --- | :---: |
-| [HU-010](HU10.md) | Especificación técnica y trazabilidad de requisitos | Analista de software (TEC-01) | HU-001 a HU-009   | Must |
-| [HU-011](HU11.md) | Diseño UML de casos de uso | Analista de software (TEC-01) | HU-001 a HU-009   | Must |
-| [HU-012](HU12.md) | Diseño y revisión de componentes y arquitectura | Arquitecto de software (TEC-02) | HU-001 a HU-009   | Must |
-| [HU-013](HU13.md) | Diseño UML de clases e interfaces | Programador (TEC-03) | HU-001 a HU-009   | Must |
-| [HU-014](HU14.md) | Diseño UML de secuencia y comportamiento | Programador (TEC-03) | HU-001 a HU-008   | Must |
-| [HU-015](HU15.md) | Diseño documental de Cloud Firestore | Administrador de base de datos (TEC-04) | HU-001 a HU-009   | Must |
-| [HU-016](HU16.md) | Diseño de integridad, reparto y sincronización | Programador / administrador de base de datos (TEC-03/04) | HU-002 a HU-007   | Must |
-| [HU-017](HU17.md) | Diseño de seguridad y control de acceso | Técnico de seguridad (TEC-05) | HU-001 a HU-009   | Must |
-| [HU-018](HU18.md) | Revisión de privacidad, secretos y recuperación | Técnico de seguridad / sistemas (TEC-05/06) | HU-001, HU-007, HU-008, HU-009   | Must |
+| [HU-010](HU10.md) | Especificación técnica y trazabilidad de requisitos | Analista de software (TEC-01) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-011](HU11.md) | Diseño UML de casos de uso | Analista de software (TEC-01) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-012](HU12.md) | Diseño y revisión de componentes y arquitectura | Arquitecto de software (TEC-02) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-013](HU13.md) | Diseño UML de clases e interfaces | Programador (TEC-03) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-014](HU14.md) | Diseño UML de secuencia y comportamiento | Programador (TEC-03) | HU-001 a HU-008 y HU-022   | Must |
+| [HU-015](HU15.md) | Diseño documental de Cloud Firestore | Administrador de base de datos (TEC-04) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-016](HU16.md) | Diseño de integridad, reparto y sincronización | Programador / administrador de base de datos (TEC-03/04) | HU-002 a HU-007 y HU-022   | Must |
+| [HU-017](HU17.md) | Diseño de seguridad y control de acceso | Técnico de seguridad (TEC-05) | HU-001 a HU-009 y HU-022   | Must |
+| [HU-018](HU18.md) | Revisión de privacidad, secretos y recuperación | Técnico de seguridad / sistemas (TEC-05/06) | HU-001, HU-007, HU-008, HU-009, HU-022   | Must |
 | [HU-019](HU19.md) | Selección, revisión y gestión de dependencias | Programador (TEC-03) | HU-001, HU-002, HU-008, HU-009   | Must |
-| [HU-020](HU20.md) | Diseño del entorno local y de pruebas | Técnico de sistemas / DevOps (TEC-06) | Transversal a HU-001 a HU-009   | Must |
-| [HU-021](HU21.md) | Plan de calidad, pruebas y revisión de diseño | Técnico de calidad (TEC-07) | HU-001 a HU-009   | Must |
+| [HU-020](HU20.md) | Diseño del entorno local y de pruebas | Técnico de sistemas / DevOps (TEC-06) | Transversal a HU-001 a HU-009 y HU-022   | Must |
+| [HU-021](HU21.md) | Plan de calidad, pruebas y revisión de diseño | Técnico de calidad (TEC-07) | HU-001 a HU-009 y HU-022   | Must |
 
 Las prioridades son propuestas para el diseño del Sprint 4; las prioridades funcionales de PD-2.2 permanecen sin cambios.
 
