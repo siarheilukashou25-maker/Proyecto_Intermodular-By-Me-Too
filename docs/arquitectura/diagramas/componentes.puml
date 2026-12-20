@@ -1,0 +1,63 @@
+@startuml componentes
+' Diagrama UML de componentes — By Me Too! (PI) — tarea #249
+' Arquitectura A2: Flutter + Firebase (sin servidor propio), MVVM + Repository
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #1A202C
+skinparam nodesep 60
+skinparam ranksep 55
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #1A202C
+}
+skinparam package {
+  BackgroundColor #F4FBF7
+  BorderColor #81DAAB
+}
+skinparam node {
+  BackgroundColor #F7F7F7
+  BorderColor #A0AEC0
+}
+skinparam interface {
+  BackgroundColor #81DAAB
+  BorderColor #1A202C
+}
+top to bottom direction
+
+package "by_me_too (app Flutter)" {
+  component "Composición\nmain.dart · app.dart" as COMP
+  component "Vistas\nscreens/" as VISTAS
+  component "ViewModels\ncontrollers/" as VM
+  component "Servicios\nservices/" as SERV
+  component "Modelos\nmodels/" as MOD
+  interface "Repositorios\n(Usuario, Grupo,\nProducto, Ticket)" as IREPO
+  component "Repositorios Firebase\nrepositories/firebase/" as RFB
+  component "Repositorios fake\nrepositories/fakes/\n(solo tests)" as RFK
+}
+
+package "packages/bymetoo_ui" {
+  component "Componentes visuales\nByMeTooBottomBar\nByMeTooCreateButton" as UI
+}
+
+node "Firebase · plan Spark" {
+  component "Authentication" as AUTH
+  component "Cloud Firestore\n+ Security Rules" as FS
+}
+
+' Flujo principal (de arriba abajo)
+COMP .down.> VISTAS : crea e inyecta
+VISTAS .down.> VM : usa
+VISTAS .right.> UI : usa
+VM -down-( IREPO : requiere
+RFB -up- IREPO : proporciona
+RFK .left.|> IREPO : implementa
+RFB .down.> AUTH : SDK
+RFB .down.> FS : SDK
+
+' Dependencias laterales
+VM .right.> SERV : usa
+SERV -[hidden]down- MOD
+RFB .right.> MOD : usa
+@enduml
